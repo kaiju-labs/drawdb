@@ -51,6 +51,7 @@ import {
 import {
   AreaContext,
   LayoutContext,
+  TaskContext,
   NoteContext,
   SelectContext,
   SettingsContext,
@@ -107,6 +108,7 @@ export default function ControlPanel({
   const [visible, setVisible] = useState(MODAL.NONE);
   const [sidesheet, setSidesheet] = useState(SIDESHEET.NONE);
   const [prevTitle, setPrevTitle] = useState(title);
+  const [copyLabel, setCopyLabel] = useState(null);
   const [saveAsTitle, setSaveAsTitle] = useState(title);
   const [selectedDiagramId, setSelectedDiagramId] = useState(0);
   const [selectedTemplateId, setSelectedTemplateId] = useState(-1);
@@ -121,6 +123,7 @@ export default function ControlPanel({
     message: "",
   });
   const [data, setData] = useState(null);
+  const { tasks } = useContext(TaskContext);
   const { layout, setLayout, state } = useContext(LayoutContext);
   const { settings, setSettings } = useContext(SettingsContext);
   const {
@@ -748,6 +751,7 @@ export default function ControlPanel({
       .get(id)
       .then((diagram) => {
         if (diagram) {
+          setCopyLabel(null);
           setDiagramId(diagram.id);
           setTitle(diagram.name);
           setTables(diagram.tables);
@@ -1629,8 +1633,8 @@ export default function ControlPanel({
         setPrevTitle(title);
         setVisible(MODAL.NONE);
         return;
-      case MODAL.SAVEAS:
-        db.diagrams.add({
+      case MODAL.SAVEAS: {
+        const copyId = await db.diagrams.add({
           name: saveAsTitle,
           lastModified: new Date(),
           tables: tables,
@@ -1638,9 +1642,15 @@ export default function ControlPanel({
           types: types,
           notes: notes,
           areas: areas,
+          todos: tasks,
+          pan: settings.pan,
+          zoom: settings.zoom,
         });
+        setCopyLabel(saveAsTitle);
+        window.name = `d ${copyId}`;
         setVisible(MODAL.NONE);
         return;
+      }
       case MODAL.NEW:
         setVisible(MODAL.NONE);
         createNewDiagram(selectedTemplateId);
@@ -2298,7 +2308,7 @@ export default function ControlPanel({
                 onClick={() => setVisible(MODAL.RENAME)}
               >
                 {window.name.split(" ")[0] === "t" ? "Templates/" : "Diagrams/"}
-                {title}
+                {copyLabel ?? title}
               </div>
               {(showEditName || visible === MODAL.RENAME) && <IconEdit />}
             </div>
