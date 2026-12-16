@@ -51,6 +51,7 @@ import {
 import {
   AreaContext,
   LayoutContext,
+  TaskContext,
   NoteContext,
   SelectContext,
   SettingsContext,
@@ -121,6 +122,7 @@ export default function ControlPanel({
     message: "",
   });
   const [data, setData] = useState(null);
+  const { tasks } = useContext(TaskContext);
   const { layout, setLayout, state } = useContext(LayoutContext);
   const { settings, setSettings } = useContext(SettingsContext);
   const {
@@ -1629,8 +1631,8 @@ export default function ControlPanel({
         setPrevTitle(title);
         setVisible(MODAL.NONE);
         return;
-      case MODAL.SAVEAS:
-        db.diagrams.add({
+      case MODAL.SAVEAS: {
+        const copyId = await db.diagrams.add({
           name: saveAsTitle,
           lastModified: new Date(),
           tables: tables,
@@ -1638,9 +1640,16 @@ export default function ControlPanel({
           types: types,
           notes: notes,
           areas: areas,
+          todos: tasks,
+          pan: settings.pan,
+          zoom: settings.zoom,
         });
+        setDiagramId(copyId);
+        setTitle(saveAsTitle);
+        window.name = `d ${copyId}`;
         setVisible(MODAL.NONE);
         return;
+      }
       case MODAL.NEW:
         setVisible(MODAL.NONE);
         createNewDiagram(selectedTemplateId);
