@@ -108,6 +108,7 @@ export default function ControlPanel({
   const [visible, setVisible] = useState(MODAL.NONE);
   const [sidesheet, setSidesheet] = useState(SIDESHEET.NONE);
   const [prevTitle, setPrevTitle] = useState(title);
+  const [copyLabel, setCopyLabel] = useState(null);
   const [saveAsTitle, setSaveAsTitle] = useState(title);
   const [selectedDiagramId, setSelectedDiagramId] = useState(0);
   const [selectedTemplateId, setSelectedTemplateId] = useState(-1);
@@ -750,6 +751,7 @@ export default function ControlPanel({
       .get(id)
       .then((diagram) => {
         if (diagram) {
+          setCopyLabel(null);
           setDiagramId(diagram.id);
           setTitle(diagram.name);
           setTables(diagram.tables);
@@ -1644,8 +1646,7 @@ export default function ControlPanel({
           pan: settings.pan,
           zoom: settings.zoom,
         });
-        setDiagramId(copyId);
-        setTitle(saveAsTitle);
+        setCopyLabel(saveAsTitle);
         window.name = `d ${copyId}`;
         setVisible(MODAL.NONE);
         return;
@@ -2307,7 +2308,7 @@ export default function ControlPanel({
                 onClick={() => setVisible(MODAL.RENAME)}
               >
                 {window.name.split(" ")[0] === "t" ? "Templates/" : "Diagrams/"}
-                {title}
+                {copyLabel ?? title}
               </div>
               {(showEditName || visible === MODAL.RENAME) && <IconEdit />}
             </div>
