@@ -985,7 +985,9 @@ export default function TableOverview() {
                                         },
                                       ]);
                                       setRedoStack([]);
-                                      updateTable(i, { color: c });
+                                      updateTable(i, {
+                                        color: t.color === c ? defaultTableTheme : c,
+                                      });
                                     }}
                                   >
                                     {t.color === c ? (
@@ -1020,7 +1022,9 @@ export default function TableOverview() {
                                         },
                                       ]);
                                       setRedoStack([]);
-                                      updateTable(i, { color: c });
+                                      updateTable(i, {
+                                        color: t.color === c ? defaultTableTheme : c,
+                                      });
                                     }}
                                   >
                                     <IconCheckboxTick
