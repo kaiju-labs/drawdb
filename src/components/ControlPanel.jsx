@@ -72,6 +72,8 @@ import { Parser } from "node-sql-parser";
 import Todo from "./Todo";
 import { Thumbnail } from "./Thumbnail";
 
+const zoomLevels = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 3];
+
 export default function ControlPanel({
   diagramId,
   setDiagramId,
@@ -529,6 +531,12 @@ export default function ControlPanel({
     setSettings((prev) => ({ ...prev, zoom: prev.zoom * 1.2 }));
   const zoomOut = () =>
     setSettings((prev) => ({ ...prev, zoom: prev.zoom / 1.2 }));
+  const stepZoom = (direction) =>
+    setSettings((prev) => {
+      const next = zoomLevels.indexOf(prev.zoom) + direction;
+      const index = Math.max(0, Math.min(next, zoomLevels.length - 1));
+      return { ...prev, zoom: zoomLevels[index] };
+    });
   const viewStrictMode = () => {
     setSettings((prev) => ({ ...prev, strictMode: !prev.strictMode }));
     Toast.success(`Stict mode is ${settings.strictMode ? "on" : "off"}.`);
@@ -2128,7 +2136,7 @@ export default function ControlPanel({
                   <div className="text-gray-400">Ctrl+Alt+W</div>
                 </Dropdown.Item>
                 <Dropdown.Divider />
-                {[0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0].map((e, i) => (
+                {zoomLevels.map((e, i) => (
                   <Dropdown.Item
                     key={i}
                     onClick={() => {
@@ -2167,9 +2175,7 @@ export default function ControlPanel({
           <Tooltip content="Zoom in" position="bottom">
             <button
               className="py-1 px-2 hover-2 rounded text-lg"
-              onClick={() =>
-                setSettings((prev) => ({ ...prev, zoom: prev.zoom * 1.2 }))
-              }
+              onClick={() => stepZoom(1)}
             >
               <i className="fa-solid fa-magnifying-glass-plus"></i>
             </button>
@@ -2177,9 +2183,7 @@ export default function ControlPanel({
           <Tooltip content="Zoom out" position="bottom">
             <button
               className="py-1 px-2 hover-2 rounded text-lg"
-              onClick={() =>
-                setSettings((prev) => ({ ...prev, zoom: prev.zoom / 1.2 }))
-              }
+              onClick={() => stepZoom(-1)}
             >
               <i className="fa-solid fa-magnifying-glass-minus"></i>
             </button>
