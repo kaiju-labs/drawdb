@@ -17,7 +17,11 @@ export default function ColorPicker({
   };
 
   return (
-    <div onPointerUp={handleColorPick} onBlur={handleColorPick}>
+    <div
+      onPointerUp={handleColorPick}
+      onBlur={handleColorPick}
+      onMouseLeave={handleColorPick}
+    >
       <SemiColorPicker
         {...props}
         value={SemiColorPicker.colorStringToValue(value)}
