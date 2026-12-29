@@ -1096,6 +1096,10 @@ export default function ControlPanel({
         function: () =>
           setLayout((prev) => ({ ...prev, sidebar: !prev.sidebar })),
       },
+      Toolbar: {
+        function: () =>
+          setLayout((prev) => ({ ...prev, toolbar: !prev.toolbar })),
+      },
       Issues: {
         function: () =>
           setLayout((prev) => ({ ...prev, issues: !prev.issues })),
